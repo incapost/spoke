@@ -264,7 +264,7 @@ export interface components {
                         email?: string | null;
                         /** @description Phone number of the recipient. */
                         phone?: string | null;
-                        /** @description The retailer's own id for this recipient in their system. */
+                        /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
                         externalId?: string | null;
                     } | null;
                     packageInfo?: {
@@ -287,7 +287,7 @@ export interface components {
                          * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                          */
                         packageLoadAmount?: number | null;
-                        /** @description The retailer's own id for this order in their own system. */
+                        /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
                         externalId?: string | null;
                     } | null;
                     deliveryInstructions?: {
@@ -354,7 +354,7 @@ export interface components {
                 email?: string | null;
                 /** @description Phone number of the recipient. */
                 phone?: string | null;
-                /** @description The retailer's own id for this recipient in their system. */
+                /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
                 externalId?: string | null;
             } | null;
             packageInfo?: {
@@ -377,7 +377,7 @@ export interface components {
                  * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                  */
                 packageLoadAmount?: number | null;
-                /** @description The retailer's own id for this order in their own system. */
+                /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
                 externalId?: string | null;
             } | null;
             deliveryInstructions?: {
@@ -455,7 +455,7 @@ export interface components {
                     email?: string | null;
                     /** @description Phone number of the recipient. */
                     phone?: string | null;
-                    /** @description The retailer's own id for this recipient in their system. */
+                    /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
                     externalId?: string | null;
                 } | null;
                 packageInfo?: {
@@ -478,7 +478,7 @@ export interface components {
                      * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                      */
                     packageLoadAmount?: number | null;
-                    /** @description The retailer's own id for this order in their own system. */
+                    /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
                     externalId?: string | null;
                 } | null;
                 deliveryInstructions?: {
@@ -527,7 +527,7 @@ export interface components {
                 email: string | null;
                 /** @description Phone number of the recipient. */
                 phone: string | null;
-                /** @description The retailer's own id for this recipient in their system. */
+                /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
                 externalId: string | null;
             };
             /** @description Package details: products, quantities, and the retailer's own id for this order. */
@@ -548,7 +548,7 @@ export interface components {
                  * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead.
                  */
                 packageLoadAmount: number | null;
-                /** @description The retailer's own id for this order in their own system. */
+                /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
                 externalId: string | null;
             };
             /** @description Address of the delivery as returned on an `Order`. */
@@ -711,7 +711,7 @@ export interface components {
                 email?: string | null;
                 /** @description Phone number of the recipient. */
                 phone?: string | null;
-                /** @description The retailer's own id for this recipient in their system. */
+                /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
                 externalId?: string | null;
             };
             /** @description Package details accepted when creating or editing an order. Send only one of weight or packageLoadAmount, including when clearing with null. */
@@ -735,7 +735,7 @@ export interface components {
                  * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                  */
                 packageLoadAmount?: number | null;
-                /** @description The retailer's own id for this order in their own system. */
+                /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
                 externalId?: string | null;
             };
             /** @description Delivery-instruction fields accepted when editing an order. The nested objects are never `null` on an edit: clear individual leaves instead (for example `proofOfAttemptRequirements: { enabled: null }`). */
@@ -950,7 +950,7 @@ export interface operations {
                         email?: string | null;
                         /** @description Phone number of the recipient. */
                         phone?: string | null;
-                        /** @description The retailer's own id for this recipient in their system. */
+                        /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
                         externalId?: string | null;
                     } | null;
                     packageInfo?: {
@@ -973,7 +973,7 @@ export interface operations {
                          * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                          */
                         packageLoadAmount?: number | null;
-                        /** @description The retailer's own id for this order in their own system. */
+                        /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
                         externalId?: string | null;
                     } | null;
                     deliveryInstructions?: {
@@ -1022,7 +1022,7 @@ export interface operations {
                             email: null | string;
                             /** @description Phone number of the recipient. */
                             phone: null | string;
-                            /** @description The retailer's own id for this recipient in their system. */
+                            /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
                             externalId: null | string;
                         };
                         /** @description Package details: products, quantities, and the retailer's own id for this order. */
@@ -1043,7 +1043,7 @@ export interface operations {
                              * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead.
                              */
                             packageLoadAmount: null | number;
-                            /** @description The retailer's own id for this order in their own system. */
+                            /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
                             externalId: null | string;
                         };
                         /** @description Address of the delivery as returned on an `Order`. */
@@ -1290,7 +1290,7 @@ export interface operations {
                             email?: string | null;
                             /** @description Phone number of the recipient. */
                             phone?: string | null;
-                            /** @description The retailer's own id for this recipient in their system. */
+                            /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
                             externalId?: string | null;
                         } | null;
                         packageInfo?: {
@@ -1313,7 +1313,7 @@ export interface operations {
                              * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                              */
                             packageLoadAmount?: number | null;
-                            /** @description The retailer's own id for this order in their own system. */
+                            /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
                             externalId?: string | null;
                         } | null;
                         deliveryInstructions?: {
@@ -1384,7 +1384,7 @@ export interface operations {
                                     email?: string | null;
                                     /** @description Phone number of the recipient. */
                                     phone?: string | null;
-                                    /** @description The retailer's own id for this recipient in their system. */
+                                    /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
                                     externalId?: string | null;
                                 } | null;
                                 packageInfo?: {
@@ -1407,7 +1407,7 @@ export interface operations {
                                      * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                                      */
                                     packageLoadAmount?: number | null;
-                                    /** @description The retailer's own id for this order in their own system. */
+                                    /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
                                     externalId?: string | null;
                                 } | null;
                                 deliveryInstructions?: {
@@ -1786,7 +1786,7 @@ export interface operations {
                             email: null | string;
                             /** @description Phone number of the recipient. */
                             phone: null | string;
-                            /** @description The retailer's own id for this recipient in their system. */
+                            /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
                             externalId: null | string;
                         };
                         /** @description Package details: products, quantities, and the retailer's own id for this order. */
@@ -1807,7 +1807,7 @@ export interface operations {
                              * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead.
                              */
                             packageLoadAmount: null | number;
-                            /** @description The retailer's own id for this order in their own system. */
+                            /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
                             externalId: null | string;
                         };
                         /** @description Address of the delivery as returned on an `Order`. */
@@ -2170,7 +2170,7 @@ export interface operations {
                         email?: string | null;
                         /** @description Phone number of the recipient. */
                         phone?: string | null;
-                        /** @description The retailer's own id for this recipient in their system. */
+                        /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
                         externalId?: string | null;
                     };
                     /** @description Package details: products, quantities, and the retailer's own id. */
@@ -2194,7 +2194,7 @@ export interface operations {
                          * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                          */
                         packageLoadAmount?: number | null;
-                        /** @description The retailer's own id for this order in their own system. */
+                        /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
                         externalId?: string | null;
                     };
                     /** @description How and when to deliver. */
@@ -2249,7 +2249,7 @@ export interface operations {
                             email: null | string;
                             /** @description Phone number of the recipient. */
                             phone: null | string;
-                            /** @description The retailer's own id for this recipient in their system. */
+                            /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
                             externalId: null | string;
                         };
                         /** @description Package details: products, quantities, and the retailer's own id for this order. */
@@ -2270,7 +2270,7 @@ export interface operations {
                              * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead.
                              */
                             packageLoadAmount: null | number;
-                            /** @description The retailer's own id for this order in their own system. */
+                            /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
                             externalId: null | string;
                         };
                         /** @description Address of the delivery as returned on an `Order`. */

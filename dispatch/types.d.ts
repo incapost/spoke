@@ -753,7 +753,7 @@ export interface paths {
          *       - `recipient.email` - The email address of the recipient
          *       - `recipient.phone` - The phone number of the recipient
          *       - `recipient.externalId` - An external identifier for the recipient
-         *       - `deliveryInfo.state` - The current state of the delivery (e.g. `delivered_to_recipient`, `failed_not_home`)
+         *       - `deliveryInfo.state` - The current state of the delivery. See [DeliveryState](/docs/models/stop#deliverystate) for all supported values.
          *       - `deliveryInfo.attempted` - Whether a delivery attempt has been made
          *       - `deliveryInfo.succeeded` - Whether the delivery was successful
          *       - `deliveryInfo.recipientProvidedNotes` - Notes provided by the recipient for the driver
