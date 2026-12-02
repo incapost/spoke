@@ -59,7 +59,7 @@ export interface paths {
         put?: never;
         /**
          * Batch submit orders
-         * @description Submit up to 100 draft orders to a connected courier in one request. Submitted orders are picked up at the pickup location (or shipped to the courier) and delivered from the courier's depot. Always returns `200` when the courier is valid; per-order outcomes are split across `success` and `failed`.
+         * @description Submit up to 100 draft orders to a connected courier in one request. Submitted orders are picked up at the pickup location (or shipped to the courier) and delivered from the courier's depot. Pass `serviceId` to submit with one of the courier services, and optionally `slaStartsAt` to set when its SLA starts (otherwise it starts at submission; the service cutoff time and service days can move the due date). Returns `200` once the request passes validation, with per-order outcomes split across `success` and `failed`.
          */
         post: operations["submitOrders"];
         delete?: never;
@@ -176,6 +176,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/couriers/{id}/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List courier services
+         * @description List the services a connected courier offers the authenticated retailer. Services hidden from the retailer, or without an available depot, are not listed.
+         */
+        get: operations["listCourierServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/couriers/{id}/services/{serviceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve a courier service
+         * @description Retrieve a single service a connected courier offers the authenticated retailer.
+         */
+        get: operations["getCourierService"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pickupLocations": {
         parameters: {
             query?: never;
@@ -264,13 +304,13 @@ export interface components {
                         email?: string | null;
                         /** @description Phone number of the recipient. */
                         phone?: string | null;
-                        /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
+                        /** @description The retailer's own id for this recipient in their system. Shown as "Seller external ID" in the Spoke Connect app. */
                         externalId?: string | null;
                     } | null;
                     packageInfo?: {
                         /** @description The products that are part of the order. */
                         products?: string[];
-                        /** @description The amount of packages in the order. A barcode is created per package. Defaults to 1. */
+                        /** @description The amount of packages in the order, from 1 to 99. A barcode is created per package. Defaults to 1. */
                         packageCount?: number | null;
                         /** @description Weight information for this order. */
                         weight?: {
@@ -287,7 +327,7 @@ export interface components {
                          * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                          */
                         packageLoadAmount?: number | null;
-                        /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
+                        /** @description The retailer's own id for this order in their own system. Shown as "Seller order ID" in the Spoke Connect app. */
                         externalId?: string | null;
                     } | null;
                     deliveryInstructions?: {
@@ -307,7 +347,7 @@ export interface components {
                             enabled?: boolean | null;
                         } | null;
                         handOffInfo?: {
-                            /** @description The hand-off type. `null` (or omitted) uses the retailer's default. */
+                            /** @description The hand-off type. `null` (or omitted) means `pickup_by_courier`. `ship_to_courier` is deprecated. */
                             handOffType?: ("ship_to_courier" | "pickup_by_courier") | null;
                             /** @description The retailer location the courier picks up from. Only applies when `handOffType` is `pickup_by_courier`. */
                             pickupLocationId?: string | null;
@@ -354,13 +394,13 @@ export interface components {
                 email?: string | null;
                 /** @description Phone number of the recipient. */
                 phone?: string | null;
-                /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
+                /** @description The retailer's own id for this recipient in their system. Shown as "Seller external ID" in the Spoke Connect app. */
                 externalId?: string | null;
             } | null;
             packageInfo?: {
                 /** @description The products that are part of the order. */
                 products?: string[];
-                /** @description The amount of packages in the order. A barcode is created per package. Defaults to 1. */
+                /** @description The amount of packages in the order, from 1 to 99. A barcode is created per package. Defaults to 1. */
                 packageCount?: number | null;
                 /** @description Weight information for this order. */
                 weight?: {
@@ -377,7 +417,7 @@ export interface components {
                  * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                  */
                 packageLoadAmount?: number | null;
-                /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
+                /** @description The retailer's own id for this order in their own system. Shown as "Seller order ID" in the Spoke Connect app. */
                 externalId?: string | null;
             } | null;
             deliveryInstructions?: {
@@ -397,7 +437,7 @@ export interface components {
                     enabled?: boolean | null;
                 } | null;
                 handOffInfo?: {
-                    /** @description The hand-off type. `null` (or omitted) uses the retailer's default. */
+                    /** @description The hand-off type. `null` (or omitted) means `pickup_by_courier`. `ship_to_courier` is deprecated. */
                     handOffType?: ("ship_to_courier" | "pickup_by_courier") | null;
                     /** @description The retailer location the courier picks up from. Only applies when `handOffType` is `pickup_by_courier`. */
                     pickupLocationId?: string | null;
@@ -415,7 +455,7 @@ export interface components {
                 /** @description Why the order was not processed: a stable public code plus a human-readable message. */
                 error: {
                     /** @description The public error code. */
-                    code: ("order_not_found" | "order_already_submitted" | "order_invalid_fields" | "order_concurrent_modification") | string;
+                    code: ("order_not_found" | "order_already_submitted" | "order_invalid_fields" | "order_concurrent_modification" | "order_service_not_eligible") | string;
                     /** @description A human-readable error message. */
                     message: string;
                 };
@@ -455,13 +495,13 @@ export interface components {
                     email?: string | null;
                     /** @description Phone number of the recipient. */
                     phone?: string | null;
-                    /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
+                    /** @description The retailer's own id for this recipient in their system. Shown as "Seller external ID" in the Spoke Connect app. */
                     externalId?: string | null;
                 } | null;
                 packageInfo?: {
                     /** @description The products that are part of the order. */
                     products?: string[];
-                    /** @description The amount of packages in the order. A barcode is created per package. Defaults to 1. */
+                    /** @description The amount of packages in the order, from 1 to 99. A barcode is created per package. Defaults to 1. */
                     packageCount?: number | null;
                     /** @description Weight information for this order. */
                     weight?: {
@@ -478,7 +518,7 @@ export interface components {
                      * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                      */
                     packageLoadAmount?: number | null;
-                    /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
+                    /** @description The retailer's own id for this order in their own system. Shown as "Seller order ID" in the Spoke Connect app. */
                     externalId?: string | null;
                 } | null;
                 deliveryInstructions?: {
@@ -498,7 +538,7 @@ export interface components {
                         enabled?: boolean | null;
                     } | null;
                     handOffInfo?: {
-                        /** @description The hand-off type. `null` (or omitted) uses the retailer's default. */
+                        /** @description The hand-off type. `null` (or omitted) means `pickup_by_courier`. `ship_to_courier` is deprecated. */
                         handOffType?: ("ship_to_courier" | "pickup_by_courier") | null;
                         /** @description The retailer location the courier picks up from. Only applies when `handOffType` is `pickup_by_courier`. */
                         pickupLocationId?: string | null;
@@ -515,7 +555,7 @@ export interface components {
         };
         /** @description The Order data model. All orders in the API will have this format. */
         connectOrderSchema: {
-            /** @description The order identifier. */
+            /** @description The Spoke order ID. */
             id: components["schemas"]["connectOrderIdSchema"];
             /** @description Timestamp in seconds when the order was created. */
             createdAt: number;
@@ -527,7 +567,7 @@ export interface components {
                 email: string | null;
                 /** @description Phone number of the recipient. */
                 phone: string | null;
-                /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
+                /** @description The retailer's own id for this recipient in their system. Shown as "Seller external ID" in the Spoke Connect app. */
                 externalId: string | null;
             };
             /** @description Package details: products, quantities, and the retailer's own id for this order. */
@@ -548,7 +588,7 @@ export interface components {
                  * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead.
                  */
                 packageLoadAmount: number | null;
-                /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
+                /** @description The retailer's own id for this order in their own system. Shown as "Seller order ID" in the Spoke Connect app. */
                 externalId: string | null;
             };
             /** @description Address of the delivery as returned on an `Order`. */
@@ -588,7 +628,7 @@ export interface components {
                 };
                 /** @description How an order is handed off to the courier. */
                 handOffInfo: {
-                    /** @description The hand-off type. `ship_to_courier`: the retailer ships to the courier, no pickup. `pickup_by_courier`: the courier picks up from a retailer location. When `null`, the retailer's default applies. */
+                    /** @description The hand-off type. `pickup_by_courier`: the courier picks up from a retailer location. `ship_to_courier` (deprecated): only on older orders, which the retailer ships to the courier. When `null`, the courier picks up the order. */
                     handOffType: ("ship_to_courier" | "pickup_by_courier") | null;
                     /** @description The retailer location the courier picks up from when `handOffType` is `pickup_by_courier`. Must be `null` when `handOffType` is `ship_to_courier`. */
                     pickupLocationId: components["schemas"]["connectPickupLocationIdSchema"] | null;
@@ -679,6 +719,10 @@ export interface components {
             orderIds: string[];
             /** @description The courier to submit the orders to. Must be a courier connected to the retailer. */
             courierId: string;
+            /** @description The courier service to submit the orders with, in the format `couriers/{courierId}/services/{id}`. Pass the full `id` value returned by `GET /couriers/{id}/services`. Must belong to `courierId`. Applies to every order in the batch. */
+            serviceId?: string | null;
+            /** @description When the SLA starts, in seconds since epoch (a positive integer up to 253402300799). Every accepted value is read as seconds; a millisecond timestamp for any date after January 1978 exceeds the maximum and is rejected. Accepted only with `serviceId`. When omitted or `null`, the SLA starts at submission. The service cutoff time and service days can move the due date. */
+            slaStartsAt?: number | null;
         };
         /** @description Input shape accepted by `PATCH /orders/{id}`. An omitted field is left unchanged, an explicit `null` clears a nullable field, an empty nested object changes nothing, and arrays replace the whole stored array. */
         connectOrderUpdateRequestSchema: {
@@ -711,14 +755,14 @@ export interface components {
                 email?: string | null;
                 /** @description Phone number of the recipient. */
                 phone?: string | null;
-                /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
+                /** @description The retailer's own id for this recipient in their system. Shown as "Seller external ID" in the Spoke Connect app. */
                 externalId?: string | null;
             };
             /** @description Package details accepted when creating or editing an order. Send only one of weight or packageLoadAmount, including when clearing with null. */
             packageInfo?: {
                 /** @description The products that are part of the order. */
                 products?: string[];
-                /** @description The amount of packages in the order. A barcode is created per package. Defaults to 1. */
+                /** @description The amount of packages in the order, from 1 to 99. A barcode is created per package. Defaults to 1. */
                 packageCount?: number | null;
                 /** @description Weight information for this order. */
                 weight?: {
@@ -735,7 +779,7 @@ export interface components {
                  * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                  */
                 packageLoadAmount?: number | null;
-                /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
+                /** @description The retailer's own id for this order in their own system. Shown as "Seller order ID" in the Spoke Connect app. */
                 externalId?: string | null;
             };
             /** @description Delivery-instruction fields accepted when editing an order. The nested objects are never `null` on an edit: clear individual leaves instead (for example `proofOfAttemptRequirements: { enabled: null }`). */
@@ -756,10 +800,10 @@ export interface components {
                     /** @description Whether the driver must collect proof (signature or photo) on attempt. Omitted leaves it unchanged, `null` reverts to the courier's default. */
                     enabled?: boolean | null;
                 };
-                /** @description Hand-off fields accepted when editing an order. Switching to `ship_to_courier` leaves the order at its location and reads back a null `pickupLocationId`, since a pickup location only applies to `pickup_by_courier`. */
+                /** @description Hand-off fields accepted when editing an order. */
                 handOffInfo?: {
                     /**
-                     * @description How an order is handed off to the courier.
+                     * @description How an order is handed off to the courier. `ship_to_courier` is deprecated: a request that sends it is treated as `pickup_by_courier`, and a future API version will reject it.
                      * @enum {string}
                      */
                     handOffType?: "ship_to_courier" | "pickup_by_courier";
@@ -797,6 +841,15 @@ export interface components {
             /** @description Pickup location identifier. */
             id: components["schemas"]["connectPickupLocationIdSchema"];
             /** @description The location's display name. */
+            name: string;
+        };
+        /** @description Unique identifier of a service, in the format `couriers/{courierId}/services/{id}`. */
+        connectServiceIdSchema: string;
+        /** @description A service a connected courier offers the retailer. */
+        connectServiceSchema: {
+            /** @description Service identifier. */
+            id: components["schemas"]["connectServiceIdSchema"];
+            /** @description The service name. */
             name: string;
         };
     };
@@ -950,13 +1003,13 @@ export interface operations {
                         email?: string | null;
                         /** @description Phone number of the recipient. */
                         phone?: string | null;
-                        /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
+                        /** @description The retailer's own id for this recipient in their system. Shown as "Seller external ID" in the Spoke Connect app. */
                         externalId?: string | null;
                     } | null;
                     packageInfo?: {
                         /** @description The products that are part of the order. */
                         products?: string[];
-                        /** @description The amount of packages in the order. A barcode is created per package. Defaults to 1. */
+                        /** @description The amount of packages in the order, from 1 to 99. A barcode is created per package. Defaults to 1. */
                         packageCount?: number | null;
                         /** @description Weight information for this order. */
                         weight?: {
@@ -973,7 +1026,7 @@ export interface operations {
                          * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                          */
                         packageLoadAmount?: number | null;
-                        /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
+                        /** @description The retailer's own id for this order in their own system. Shown as "Seller order ID" in the Spoke Connect app. */
                         externalId?: string | null;
                     } | null;
                     deliveryInstructions?: {
@@ -993,7 +1046,7 @@ export interface operations {
                             enabled?: boolean | null;
                         } | null;
                         handOffInfo?: {
-                            /** @description The hand-off type. `null` (or omitted) uses the retailer's default. */
+                            /** @description The hand-off type. `null` (or omitted) means `pickup_by_courier`. `ship_to_courier` is deprecated. */
                             handOffType?: ("ship_to_courier" | "pickup_by_courier") | null;
                             /** @description The retailer location the courier picks up from. Only applies when `handOffType` is `pickup_by_courier`. */
                             pickupLocationId?: string | null;
@@ -1010,7 +1063,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description The order identifier. */
+                        /** @description The Spoke order ID. */
                         id: components["schemas"]["connectOrderIdSchema"];
                         /** @description Timestamp in seconds when the order was created. */
                         createdAt: number;
@@ -1022,7 +1075,7 @@ export interface operations {
                             email: null | string;
                             /** @description Phone number of the recipient. */
                             phone: null | string;
-                            /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
+                            /** @description The retailer's own id for this recipient in their system. Shown as "Seller external ID" in the Spoke Connect app. */
                             externalId: null | string;
                         };
                         /** @description Package details: products, quantities, and the retailer's own id for this order. */
@@ -1043,7 +1096,7 @@ export interface operations {
                              * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead.
                              */
                             packageLoadAmount: null | number;
-                            /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
+                            /** @description The retailer's own id for this order in their own system. Shown as "Seller order ID" in the Spoke Connect app. */
                             externalId: null | string;
                         };
                         /** @description Address of the delivery as returned on an `Order`. */
@@ -1083,7 +1136,7 @@ export interface operations {
                             };
                             /** @description How an order is handed off to the courier. */
                             handOffInfo: {
-                                /** @description The hand-off type. `ship_to_courier`: the retailer ships to the courier, no pickup. `pickup_by_courier`: the courier picks up from a retailer location. When `null`, the retailer's default applies. */
+                                /** @description The hand-off type. `pickup_by_courier`: the courier picks up from a retailer location. `ship_to_courier` (deprecated): only on older orders, which the retailer ships to the courier. When `null`, the courier picks up the order. */
                                 handOffType: ("ship_to_courier" | "pickup_by_courier") | null;
                                 /** @description The retailer location the courier picks up from when `handOffType` is `pickup_by_courier`. Must be `null` when `handOffType` is `ship_to_courier`. */
                                 pickupLocationId: components["schemas"]["connectPickupLocationIdSchema"] | null;
@@ -1290,13 +1343,13 @@ export interface operations {
                             email?: string | null;
                             /** @description Phone number of the recipient. */
                             phone?: string | null;
-                            /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
+                            /** @description The retailer's own id for this recipient in their system. Shown as "Seller external ID" in the Spoke Connect app. */
                             externalId?: string | null;
                         } | null;
                         packageInfo?: {
                             /** @description The products that are part of the order. */
                             products?: string[];
-                            /** @description The amount of packages in the order. A barcode is created per package. Defaults to 1. */
+                            /** @description The amount of packages in the order, from 1 to 99. A barcode is created per package. Defaults to 1. */
                             packageCount?: number | null;
                             /** @description Weight information for this order. */
                             weight?: {
@@ -1313,7 +1366,7 @@ export interface operations {
                              * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                              */
                             packageLoadAmount?: number | null;
-                            /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
+                            /** @description The retailer's own id for this order in their own system. Shown as "Seller order ID" in the Spoke Connect app. */
                             externalId?: string | null;
                         } | null;
                         deliveryInstructions?: {
@@ -1333,7 +1386,7 @@ export interface operations {
                                 enabled?: boolean | null;
                             } | null;
                             handOffInfo?: {
-                                /** @description The hand-off type. `null` (or omitted) uses the retailer's default. */
+                                /** @description The hand-off type. `null` (or omitted) means `pickup_by_courier`. `ship_to_courier` is deprecated. */
                                 handOffType?: ("ship_to_courier" | "pickup_by_courier") | null;
                                 /** @description The retailer location the courier picks up from. Only applies when `handOffType` is `pickup_by_courier`. */
                                 pickupLocationId?: string | null;
@@ -1384,13 +1437,13 @@ export interface operations {
                                     email?: string | null;
                                     /** @description Phone number of the recipient. */
                                     phone?: string | null;
-                                    /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
+                                    /** @description The retailer's own id for this recipient in their system. Shown as "Seller external ID" in the Spoke Connect app. */
                                     externalId?: string | null;
                                 } | null;
                                 packageInfo?: {
                                     /** @description The products that are part of the order. */
                                     products?: string[];
-                                    /** @description The amount of packages in the order. A barcode is created per package. Defaults to 1. */
+                                    /** @description The amount of packages in the order, from 1 to 99. A barcode is created per package. Defaults to 1. */
                                     packageCount?: number | null;
                                     /** @description Weight information for this order. */
                                     weight?: {
@@ -1407,7 +1460,7 @@ export interface operations {
                                      * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                                      */
                                     packageLoadAmount?: number | null;
-                                    /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
+                                    /** @description The retailer's own id for this order in their own system. Shown as "Seller order ID" in the Spoke Connect app. */
                                     externalId?: string | null;
                                 } | null;
                                 deliveryInstructions?: {
@@ -1427,7 +1480,7 @@ export interface operations {
                                         enabled?: boolean | null;
                                     } | null;
                                     handOffInfo?: {
-                                        /** @description The hand-off type. `null` (or omitted) uses the retailer's default. */
+                                        /** @description The hand-off type. `null` (or omitted) means `pickup_by_courier`. `ship_to_courier` is deprecated. */
                                         handOffType?: ("ship_to_courier" | "pickup_by_courier") | null;
                                         /** @description The retailer location the courier picks up from. Only applies when `handOffType` is `pickup_by_courier`. */
                                         pickupLocationId?: string | null;
@@ -1531,6 +1584,10 @@ export interface operations {
                     orderIds: string[];
                     /** @description The courier to submit the orders to. Must be a courier connected to the retailer. */
                     courierId: string;
+                    /** @description The courier service to submit the orders with, in the format `couriers/{courierId}/services/{id}`. Pass the full `id` value returned by `GET /couriers/{id}/services`. Must belong to `courierId`. Applies to every order in the batch. */
+                    serviceId?: string | null;
+                    /** @description When the SLA starts, in seconds since epoch (a positive integer up to 253402300799). Every accepted value is read as seconds; a millisecond timestamp for any date after January 1978 exceeds the maximum and is rejected. Accepted only with `serviceId`. When omitted or `null`, the SLA starts at submission. The service cutoff time and service days can move the due date. */
+                    slaStartsAt?: number | null;
                 };
             };
         };
@@ -1551,7 +1608,7 @@ export interface operations {
                             /** @description Why the order was not processed: a stable public code plus a human-readable message. */
                             error: {
                                 /** @description The public error code. */
-                                code: ("order_not_found" | "order_already_submitted" | "order_invalid_fields" | "order_concurrent_modification") | string;
+                                code: ("order_not_found" | "order_already_submitted" | "order_invalid_fields" | "order_concurrent_modification" | "order_service_not_eligible") | string;
                                 /** @description A human-readable error message. */
                                 message: string;
                             };
@@ -1591,7 +1648,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The courier cannot be submitted to: no connected courier matches `courierId` (`order_invalid_fields`), or the courier charges per order (`order_courier_requires_payment`) and orders for it are submitted through the Spoke Connect app instead. */
+            /** @description The request cannot be submitted. The code says why. `order_invalid_fields`, with `param` naming the field: no connected courier matches `courierId`, or `serviceId` is not a service the courier offers to the retailer. `order_courier_requires_payment`: the courier charges per order, so orders for it are submitted through the Spoke Connect app instead. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1760,7 +1817,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The order id. */
+                /** @description The Spoke order ID. */
                 id: string;
             };
             cookie?: never;
@@ -1774,7 +1831,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description The order identifier. */
+                        /** @description The Spoke order ID. */
                         id: components["schemas"]["connectOrderIdSchema"];
                         /** @description Timestamp in seconds when the order was created. */
                         createdAt: number;
@@ -1786,7 +1843,7 @@ export interface operations {
                             email: null | string;
                             /** @description Phone number of the recipient. */
                             phone: null | string;
-                            /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
+                            /** @description The retailer's own id for this recipient in their system. Shown as "Seller external ID" in the Spoke Connect app. */
                             externalId: null | string;
                         };
                         /** @description Package details: products, quantities, and the retailer's own id for this order. */
@@ -1807,7 +1864,7 @@ export interface operations {
                              * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead.
                              */
                             packageLoadAmount: null | number;
-                            /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
+                            /** @description The retailer's own id for this order in their own system. Shown as "Seller order ID" in the Spoke Connect app. */
                             externalId: null | string;
                         };
                         /** @description Address of the delivery as returned on an `Order`. */
@@ -1847,7 +1904,7 @@ export interface operations {
                             };
                             /** @description How an order is handed off to the courier. */
                             handOffInfo: {
-                                /** @description The hand-off type. `ship_to_courier`: the retailer ships to the courier, no pickup. `pickup_by_courier`: the courier picks up from a retailer location. When `null`, the retailer's default applies. */
+                                /** @description The hand-off type. `pickup_by_courier`: the courier picks up from a retailer location. `ship_to_courier` (deprecated): only on older orders, which the retailer ships to the courier. When `null`, the courier picks up the order. */
                                 handOffType: ("ship_to_courier" | "pickup_by_courier") | null;
                                 /** @description The retailer location the courier picks up from when `handOffType` is `pickup_by_courier`. Must be `null` when `handOffType` is `ship_to_courier`. */
                                 pickupLocationId: components["schemas"]["connectPickupLocationIdSchema"] | null;
@@ -2016,7 +2073,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The order id. */
+                /** @description The Spoke order ID. */
                 id: string;
             };
             cookie?: never;
@@ -2132,7 +2189,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The order id. */
+                /** @description The Spoke order ID. */
                 id: string;
             };
             cookie?: never;
@@ -2170,14 +2227,14 @@ export interface operations {
                         email?: string | null;
                         /** @description Phone number of the recipient. */
                         phone?: string | null;
-                        /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
+                        /** @description The retailer's own id for this recipient in their system. Shown as "Seller external ID" in the Spoke Connect app. */
                         externalId?: string | null;
                     };
                     /** @description Package details: products, quantities, and the retailer's own id. */
                     packageInfo?: {
                         /** @description The products that are part of the order. */
                         products?: string[];
-                        /** @description The amount of packages in the order. A barcode is created per package. Defaults to 1. */
+                        /** @description The amount of packages in the order, from 1 to 99. A barcode is created per package. Defaults to 1. */
                         packageCount?: number | null;
                         /** @description Weight information for this order. */
                         weight?: {
@@ -2194,7 +2251,7 @@ export interface operations {
                          * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead. Do not send both fields.
                          */
                         packageLoadAmount?: number | null;
-                        /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
+                        /** @description The retailer's own id for this order in their own system. Shown as "Seller order ID" in the Spoke Connect app. */
                         externalId?: string | null;
                     };
                     /** @description How and when to deliver. */
@@ -2218,7 +2275,7 @@ export interface operations {
                         /** @description How the order is handed off to the courier. */
                         handOffInfo?: {
                             /**
-                             * @description The hand-off type. Omit to leave it unchanged. The stored hand-off cannot be cleared, so `null` is not accepted.
+                             * @description The hand-off type. Omit to leave it unchanged. The stored hand-off cannot be cleared, so `null` is not accepted. `ship_to_courier` is deprecated.
                              * @enum {string}
                              */
                             handOffType?: "ship_to_courier" | "pickup_by_courier";
@@ -2237,7 +2294,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description The order identifier. */
+                        /** @description The Spoke order ID. */
                         id: components["schemas"]["connectOrderIdSchema"];
                         /** @description Timestamp in seconds when the order was created. */
                         createdAt: number;
@@ -2249,7 +2306,7 @@ export interface operations {
                             email: null | string;
                             /** @description Phone number of the recipient. */
                             phone: null | string;
-                            /** @description The retailer's own id for this recipient in their system. Shown as "External ID" in the Spoke Connect app. */
+                            /** @description The retailer's own id for this recipient in their system. Shown as "Seller external ID" in the Spoke Connect app. */
                             externalId: null | string;
                         };
                         /** @description Package details: products, quantities, and the retailer's own id for this order. */
@@ -2270,7 +2327,7 @@ export interface operations {
                              * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead.
                              */
                             packageLoadAmount: null | number;
-                            /** @description The retailer's own id for this order in their own system. Shown as "Order ID" in the Spoke Connect app. */
+                            /** @description The retailer's own id for this order in their own system. Shown as "Seller order ID" in the Spoke Connect app. */
                             externalId: null | string;
                         };
                         /** @description Address of the delivery as returned on an `Order`. */
@@ -2310,7 +2367,7 @@ export interface operations {
                             };
                             /** @description How an order is handed off to the courier. */
                             handOffInfo: {
-                                /** @description The hand-off type. `ship_to_courier`: the retailer ships to the courier, no pickup. `pickup_by_courier`: the courier picks up from a retailer location. When `null`, the retailer's default applies. */
+                                /** @description The hand-off type. `pickup_by_courier`: the courier picks up from a retailer location. `ship_to_courier` (deprecated): only on older orders, which the retailer ships to the courier. When `null`, the courier picks up the order. */
                                 handOffType: ("ship_to_courier" | "pickup_by_courier") | null;
                                 /** @description The retailer location the courier picks up from when `handOffType` is `pickup_by_courier`. Must be `null` when `handOffType` is `ship_to_courier`. */
                                 pickupLocationId: components["schemas"]["connectPickupLocationIdSchema"] | null;
@@ -2508,7 +2565,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The order id. */
+                /** @description The Spoke order ID. */
                 id: string;
             };
             cookie?: never;
@@ -2799,6 +2856,241 @@ export interface operations {
                         message: string;
                         /** @enum {string} */
                         code: "courier_not_found";
+                    };
+                };
+            };
+            /** @description An internal server error occurred */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The error message. */
+                        message: string;
+                        /** @description The error code. */
+                        code?: string;
+                        /** @description The parameter that caused the error. */
+                        param?: string;
+                        /** @description The URL with more information about the error. */
+                        url?: string;
+                    };
+                };
+            };
+            /** @description The default error model */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The error message. */
+                        message: string;
+                        /** @description The error code. */
+                        code?: string;
+                        /** @description The parameter that caused the error. */
+                        param?: string;
+                        /** @description The URL with more information about the error. */
+                        url?: string;
+                    };
+                };
+            };
+        };
+    };
+    listCourierServices: {
+        parameters: {
+            query?: {
+                /** @description The page token to continue from. */
+                pageToken?: string;
+                /** @description The maximum number of services to return. */
+                maxPageSize?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The courier id: the `{courierId}` segment of a courier `id` in the format `couriers/{courierId}`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The services the courier offers the retailer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The services the courier offers the retailer. */
+                        services: components["schemas"]["connectServiceSchema"][];
+                        /** @description The token for the next page, or null when there are no more services. */
+                        nextPageToken: null | string;
+                    };
+                };
+            };
+            /** @description Query parameters are invalid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The error message. */
+                        message: string;
+                        /** @description The error code. */
+                        code?: string;
+                        /** @description The parameter that caused the error. */
+                        param?: string;
+                        /** @description The URL with more information about the error. */
+                        url?: string;
+                    };
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The error message. */
+                        message: string;
+                        /** @description The URL with more information about the error. */
+                        url?: string;
+                    };
+                };
+            };
+            /** @description The courier is not connected to the retailer, or does not exist. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The error message. */
+                        message: string;
+                        /** @enum {string} */
+                        code: "courier_not_found";
+                    };
+                };
+            };
+            /** @description An internal server error occurred */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The error message. */
+                        message: string;
+                        /** @description The error code. */
+                        code?: string;
+                        /** @description The parameter that caused the error. */
+                        param?: string;
+                        /** @description The URL with more information about the error. */
+                        url?: string;
+                    };
+                };
+            };
+            /** @description The default error model */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The error message. */
+                        message: string;
+                        /** @description The error code. */
+                        code?: string;
+                        /** @description The parameter that caused the error. */
+                        param?: string;
+                        /** @description The URL with more information about the error. */
+                        url?: string;
+                    };
+                };
+            };
+        };
+    };
+    getCourierService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The courier id: the `{courierId}` segment of a service `id` in the format `couriers/{courierId}/services/{serviceId}`. */
+                id: string;
+                /** @description The last segment of a service `id` in the format `couriers/{courierId}/services/{serviceId}`. `POST /orders:submit` takes the full `id` instead. */
+                serviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested service. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Service identifier. */
+                        id: components["schemas"]["connectServiceIdSchema"];
+                        /** @description The service name. */
+                        name: string;
+                    };
+                };
+            };
+            /** @description ID format is invalid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The error message. */
+                        message: string;
+                        /** @description The error code. */
+                        code?: string;
+                        /** @description The parameter that caused the error. */
+                        param?: string;
+                        /** @description The URL with more information about the error. */
+                        url?: string;
+                    };
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The error message. */
+                        message: string;
+                        /** @description The URL with more information about the error. */
+                        url?: string;
+                    };
+                };
+            };
+            /** @description The courier is not connected to the retailer, or the service does not exist or is not available to the retailer. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The error message. */
+                        message: string;
+                        /** @enum {string} */
+                        code: "courier_not_found";
+                    } | {
+                        /** @description The error message. */
+                        message: string;
+                        /**
+                         * @description Returned both for a service that does not exist and for one the retailer cannot use.
+                         * @enum {string}
+                         */
+                        code: "service_not_found";
                     };
                 };
             };

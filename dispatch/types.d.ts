@@ -765,6 +765,7 @@ export interface paths {
          *       - `orderInfo.sellerName` - The name of the seller
          *       - `paymentOnDelivery.amount` - The amount to be collected on delivery, in original units
          *       - `barcodes` - The list of barcodes associated with the stop
+         *       - `allowedDrivers` - The drivers allowed to be assigned to the stop in DriverId format (e.g. `drivers/{driverId}`)
          *       - `packageLabel` - The label applied to the package(s)
          *       - `customProperties.*` - A custom property of the stop. Replace `*` with the custom property ID.
          *
@@ -1761,7 +1762,7 @@ export interface operations {
                     "application/json": components["schemas"]["planSchema"];
                 };
             };
-            /** @description The request is invalid, or a driver is not active. */
+            /** @description The request or a route override is invalid, or a driver is not active. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -1774,6 +1775,13 @@ export interface operations {
                         code?: string;
                         /** @description The parameter that caused the error. */
                         param?: string;
+                        /** @description The URL with more information about the error. */
+                        url?: string;
+                    } | {
+                        message: string;
+                        /** @description The error code. */
+                        code?: string;
+                        param: string;
                         /** @description The URL with more information about the error. */
                         url?: string;
                     } | {
@@ -2237,7 +2245,7 @@ export interface operations {
                     "application/json": components["schemas"]["planSchema"];
                 };
             };
-            /** @description The request is invalid, or a driver is not active. */
+            /** @description The request or a route override is invalid, or a driver is not active. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -2250,6 +2258,13 @@ export interface operations {
                         code?: string;
                         /** @description The parameter that caused the error. */
                         param?: string;
+                        /** @description The URL with more information about the error. */
+                        url?: string;
+                    } | {
+                        message: string;
+                        /** @description The error code. */
+                        code?: string;
+                        param: string;
                         /** @description The URL with more information about the error. */
                         url?: string;
                     } | {
