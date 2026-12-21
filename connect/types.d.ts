@@ -890,7 +890,7 @@ export interface operations {
                         /** @description The page of orders. */
                         orders: components["schemas"]["connectOrderSchema"][];
                         /** @description Opaque token for the next page. `null` on the last page. */
-                        nextPageToken: null | string;
+                        nextPageToken: string | null;
                     };
                 };
             };
@@ -1070,13 +1070,13 @@ export interface operations {
                         /** @description Recipient of the delivery. */
                         recipient: {
                             /** @description Full name of the recipient. */
-                            name: null | string;
+                            name: string | null;
                             /** @description Email address of the recipient. */
-                            email: null | string;
+                            email: string | null;
                             /** @description Phone number of the recipient. */
-                            phone: null | string;
+                            phone: string | null;
                             /** @description The retailer's own id for this recipient in their system. Shown as "Seller external ID" in the Spoke Connect app. */
-                            externalId: null | string;
+                            externalId: string | null;
                         };
                         /** @description Package details: products, quantities, and the retailer's own id for this order. */
                         packageInfo: {
@@ -1095,9 +1095,9 @@ export interface operations {
                              * @deprecated
                              * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead.
                              */
-                            packageLoadAmount: null | number;
+                            packageLoadAmount: number | null;
                             /** @description The retailer's own id for this order in their own system. Shown as "Seller order ID" in the Spoke Connect app. */
-                            externalId: null | string;
+                            externalId: string | null;
                         };
                         /** @description Address of the delivery as returned on an `Order`. */
                         address: {
@@ -1108,18 +1108,18 @@ export interface operations {
                             /** @description Second line of the address. */
                             addressLineTwo: string;
                             /** @description Latitude coordinate in decimal degrees. */
-                            latitude: null | number;
+                            latitude: number | null;
                             /** @description Longitude coordinate in decimal degrees. */
-                            longitude: null | number;
+                            longitude: number | null;
                             /** @description Google Places identifier for this location. */
-                            placeId: null | string;
+                            placeId: string | null;
                             /** @description Place types from the Google Places API. */
                             placeTypes: string[];
                         };
                         /** @description How and when an order should be delivered: notes, the expected delivery date, proof-of-attempt requirements, and hand-off details. */
                         deliveryInstructions: {
                             /** @description Notes for the delivery. */
-                            notes: null | string;
+                            notes: string | null;
                             /** @description Calendar date the retailer expects delivery on. Date-only, in the retailer's local timezone. */
                             expectedDeliveryDate: {
                                 /** @description The day of the date. */
@@ -1132,7 +1132,7 @@ export interface operations {
                             /** @description Proof-of-attempt requirements for an order. */
                             proofOfAttemptRequirements: {
                                 /** @description Whether the driver must collect proof (signature or photo) on attempt. `null` uses the courier default, `false` disables it for this order, `true` enables it following the courier per-attempt-type policies. */
-                                enabled: null | boolean;
+                                enabled: boolean | null;
                             };
                             /** @description How an order is handed off to the courier. */
                             handOffInfo: {
@@ -1147,7 +1147,7 @@ export interface operations {
                         /** @description Whether the order has been submitted to a courier. */
                         submitted: boolean;
                         /** @description Timestamp in seconds when the order was submitted to a courier. */
-                        submittedAt: null | number;
+                        submittedAt: number | null;
                         /** @description Progress for the order. `null` until the courier assigns the order to a route. */
                         progress: {
                             /** @description Tracking link the recipient can follow. */
@@ -1838,13 +1838,13 @@ export interface operations {
                         /** @description Recipient of the delivery. */
                         recipient: {
                             /** @description Full name of the recipient. */
-                            name: null | string;
+                            name: string | null;
                             /** @description Email address of the recipient. */
-                            email: null | string;
+                            email: string | null;
                             /** @description Phone number of the recipient. */
-                            phone: null | string;
+                            phone: string | null;
                             /** @description The retailer's own id for this recipient in their system. Shown as "Seller external ID" in the Spoke Connect app. */
-                            externalId: null | string;
+                            externalId: string | null;
                         };
                         /** @description Package details: products, quantities, and the retailer's own id for this order. */
                         packageInfo: {
@@ -1863,9 +1863,9 @@ export interface operations {
                              * @deprecated
                              * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead.
                              */
-                            packageLoadAmount: null | number;
+                            packageLoadAmount: number | null;
                             /** @description The retailer's own id for this order in their own system. Shown as "Seller order ID" in the Spoke Connect app. */
-                            externalId: null | string;
+                            externalId: string | null;
                         };
                         /** @description Address of the delivery as returned on an `Order`. */
                         address: {
@@ -1876,18 +1876,18 @@ export interface operations {
                             /** @description Second line of the address. */
                             addressLineTwo: string;
                             /** @description Latitude coordinate in decimal degrees. */
-                            latitude: null | number;
+                            latitude: number | null;
                             /** @description Longitude coordinate in decimal degrees. */
-                            longitude: null | number;
+                            longitude: number | null;
                             /** @description Google Places identifier for this location. */
-                            placeId: null | string;
+                            placeId: string | null;
                             /** @description Place types from the Google Places API. */
                             placeTypes: string[];
                         };
                         /** @description How and when an order should be delivered: notes, the expected delivery date, proof-of-attempt requirements, and hand-off details. */
                         deliveryInstructions: {
                             /** @description Notes for the delivery. */
-                            notes: null | string;
+                            notes: string | null;
                             /** @description Calendar date the retailer expects delivery on. Date-only, in the retailer's local timezone. */
                             expectedDeliveryDate: {
                                 /** @description The day of the date. */
@@ -1900,7 +1900,7 @@ export interface operations {
                             /** @description Proof-of-attempt requirements for an order. */
                             proofOfAttemptRequirements: {
                                 /** @description Whether the driver must collect proof (signature or photo) on attempt. `null` uses the courier default, `false` disables it for this order, `true` enables it following the courier per-attempt-type policies. */
-                                enabled: null | boolean;
+                                enabled: boolean | null;
                             };
                             /** @description How an order is handed off to the courier. */
                             handOffInfo: {
@@ -1915,7 +1915,7 @@ export interface operations {
                         /** @description Whether the order has been submitted to a courier. */
                         submitted: boolean;
                         /** @description Timestamp in seconds when the order was submitted to a courier. */
-                        submittedAt: null | number;
+                        submittedAt: number | null;
                         /** @description Progress for the order. `null` until the courier assigns the order to a route. */
                         progress: {
                             /** @description Tracking link the recipient can follow. */
@@ -2301,13 +2301,13 @@ export interface operations {
                         /** @description Recipient of the delivery. */
                         recipient: {
                             /** @description Full name of the recipient. */
-                            name: null | string;
+                            name: string | null;
                             /** @description Email address of the recipient. */
-                            email: null | string;
+                            email: string | null;
                             /** @description Phone number of the recipient. */
-                            phone: null | string;
+                            phone: string | null;
                             /** @description The retailer's own id for this recipient in their system. Shown as "Seller external ID" in the Spoke Connect app. */
-                            externalId: null | string;
+                            externalId: string | null;
                         };
                         /** @description Package details: products, quantities, and the retailer's own id for this order. */
                         packageInfo: {
@@ -2326,9 +2326,9 @@ export interface operations {
                              * @deprecated
                              * @description Deprecated: weight in grams, regardless of the retailer weight setting. Use weight instead.
                              */
-                            packageLoadAmount: null | number;
+                            packageLoadAmount: number | null;
                             /** @description The retailer's own id for this order in their own system. Shown as "Seller order ID" in the Spoke Connect app. */
-                            externalId: null | string;
+                            externalId: string | null;
                         };
                         /** @description Address of the delivery as returned on an `Order`. */
                         address: {
@@ -2339,18 +2339,18 @@ export interface operations {
                             /** @description Second line of the address. */
                             addressLineTwo: string;
                             /** @description Latitude coordinate in decimal degrees. */
-                            latitude: null | number;
+                            latitude: number | null;
                             /** @description Longitude coordinate in decimal degrees. */
-                            longitude: null | number;
+                            longitude: number | null;
                             /** @description Google Places identifier for this location. */
-                            placeId: null | string;
+                            placeId: string | null;
                             /** @description Place types from the Google Places API. */
                             placeTypes: string[];
                         };
                         /** @description How and when an order should be delivered: notes, the expected delivery date, proof-of-attempt requirements, and hand-off details. */
                         deliveryInstructions: {
                             /** @description Notes for the delivery. */
-                            notes: null | string;
+                            notes: string | null;
                             /** @description Calendar date the retailer expects delivery on. Date-only, in the retailer's local timezone. */
                             expectedDeliveryDate: {
                                 /** @description The day of the date. */
@@ -2363,7 +2363,7 @@ export interface operations {
                             /** @description Proof-of-attempt requirements for an order. */
                             proofOfAttemptRequirements: {
                                 /** @description Whether the driver must collect proof (signature or photo) on attempt. `null` uses the courier default, `false` disables it for this order, `true` enables it following the courier per-attempt-type policies. */
-                                enabled: null | boolean;
+                                enabled: boolean | null;
                             };
                             /** @description How an order is handed off to the courier. */
                             handOffInfo: {
@@ -2378,7 +2378,7 @@ export interface operations {
                         /** @description Whether the order has been submitted to a courier. */
                         submitted: boolean;
                         /** @description Timestamp in seconds when the order was submitted to a courier. */
-                        submittedAt: null | number;
+                        submittedAt: number | null;
                         /** @description Progress for the order. `null` until the courier assigns the order to a route. */
                         progress: {
                             /** @description Tracking link the recipient can follow. */
@@ -2713,7 +2713,7 @@ export interface operations {
                         /** @description The couriers connected to the retailer. */
                         couriers: components["schemas"]["connectCourierSchema"][];
                         /** @description The token for the next page, or null when there are no more couriers. */
-                        nextPageToken: null | string;
+                        nextPageToken: string | null;
                     };
                 };
             };
@@ -2924,7 +2924,7 @@ export interface operations {
                         /** @description The services the courier offers the retailer. */
                         services: components["schemas"]["connectServiceSchema"][];
                         /** @description The token for the next page, or null when there are no more services. */
-                        nextPageToken: null | string;
+                        nextPageToken: string | null;
                     };
                 };
             };
@@ -3156,7 +3156,7 @@ export interface operations {
                         /** @description The retailer's pickup locations. */
                         pickupLocations: components["schemas"]["connectPickupLocationSchema"][];
                         /** @description The token for the next page, or null when there are no more pickup locations. */
-                        nextPageToken: null | string;
+                        nextPageToken: string | null;
                     };
                 };
             };

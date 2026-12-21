@@ -886,13 +886,13 @@ export interface components {
             /** @description The driver id, in the format `drivers/<id>` */
             id: components["schemas"]["driverIdSchema"];
             /** @description The name of the driver. */
-            name: null | string;
+            name: string | null;
             /** @description The email of the driver. */
-            email: null | string;
+            email: string | null;
             /** @description The phone number of the driver. */
-            phone: null | string;
+            phone: string | null;
             /** @description The display name of the driver. */
-            displayName: null | string;
+            displayName: string | null;
             /** @description Whether the driver membership is active or paused. Paused drivers will not be assigned to any routes. */
             active: boolean;
             /** @description Depots associated with the driver. */
@@ -959,15 +959,15 @@ export interface components {
             /** @description The member id, in the format `members/<id>` */
             id: components["schemas"]["memberIdSchema"];
             /** @description The name of the member. */
-            name: null | string;
+            name: string | null;
             /** @description The email of the member. */
-            email: null | string;
+            email: string | null;
             /** @description The phone number of the member. */
-            phone: null | string;
+            phone: string | null;
             /** @description The driver linked to the member (where applicable). */
             linkedDriverId: components["schemas"]["driverIdSchema"] | null;
             /** @description The display name of the member. */
-            displayName: null | string;
+            displayName: string | null;
             /** @description Whether the member membership is active or paused. */
             active: boolean;
             /** @description Depots associated with the member. */
@@ -989,7 +989,7 @@ export interface components {
                 /** @description The time the operation started at, in seconds since epoch. */
                 startedAt: number;
                 /** @description The time the operation finished at, in seconds since epoch. */
-                finishedAt: null | number;
+                finishedAt: number | null;
                 /** @description The entity that started the operation. */
                 startedBy: "dispatcher" | "api" | string;
                 /** @description The id of the plan, in the format `plans/<id>`. */
@@ -1155,7 +1155,7 @@ export interface components {
                 /** @description The longitude of the address in decimal degrees. */
                 longitude: number | null;
                 /** @description The identifier of the place corresponding to this stop on Google Places */
-                placeId: null | string;
+                placeId: string | null;
                 /** @description Array of strings that is provided by the Google AutoCompleteAPI */
                 placeTypes: string[];
             };
@@ -1164,13 +1164,13 @@ export interface components {
             /** @description The driver IDs that can be assigned to this stop */
             allowedDrivers: string[];
             /** @description Estimated time that the driver will take to arrive at this stop from the previous stop in seconds. */
-            estimatedTravelDuration: null | number;
+            estimatedTravelDuration: number | null;
             /** @description The distance in meters between the previous stop and this stop. */
-            estimatedTravelDistance: null | number;
+            estimatedTravelDistance: number | null;
             /** @description Notes for the stop. */
-            notes: null | string;
+            notes: string | null;
             /** @description The number of packages. */
-            packageCount: null | number;
+            packageCount: number | null;
             weight: {
                 /** @description The weight amount for this stop. */
                 amount: number;
@@ -1186,11 +1186,11 @@ export interface components {
              */
             type: "start" | "stop" | "end";
             /** @description The label of the package. */
-            packageLabel: null | string;
+            packageLabel: string | null;
             /** @description The position of the stop in the route. */
-            stopPosition: null | number;
+            stopPosition: number | null;
             /** @description The recipient tracking link. */
-            trackingLink: null | string;
+            trackingLink: string | null;
             /** @description The web app link. */
             webAppLink: string;
             /** @description The order information of the stop. */
@@ -1198,13 +1198,13 @@ export interface components {
                 /** @description The products of the stop. */
                 products: string[];
                 /** @description Invoice number associated with the order. */
-                invoiceNumber: null | string;
+                invoiceNumber: string | null;
                 /** @description Name of the seller where the order is from. */
-                sellerName: null | string;
+                sellerName: string | null;
                 /** @description Id of the seller where the order is from. */
-                sellerOrderId: null | string;
+                sellerOrderId: string | null;
                 /** @description Website of the seller where the order is from. */
-                sellerWebsite: null | string;
+                sellerWebsite: string | null;
             };
             placeInVehicle: {
                 /** @description The x position of the package. */
@@ -1217,13 +1217,13 @@ export interface components {
             /** @description The recipient of the stop. */
             recipient: {
                 /** @description The name of the recipient. */
-                name: null | string;
+                name: string | null;
                 /** @description The email of the recipient. */
-                email: null | string;
+                email: string | null;
                 /** @description The phone of the recipient. */
-                phone: null | string;
+                phone: string | null;
                 /** @description The external id of the recipient. */
-                externalId: null | string;
+                externalId: string | null;
             };
             /**
              * @default delivery
@@ -1296,7 +1296,7 @@ export interface components {
             /** @description The proof of attempt requirements of the stop. */
             proofOfAttemptRequirements: {
                 /** @description Whether the proof of attempt is enabled.This only works if the team subscription has access to proof of delivery */
-                enabled: null | boolean;
+                enabled: boolean | null;
             };
             /** @description The id of the plan, in the format `plans/<id>`. */
             plan: components["schemas"]["planIdSchema"];
@@ -1337,7 +1337,7 @@ export interface components {
                     latestAttemptTime: components["schemas"]["timeOfDaySchema"] | null;
                 }[];
                 /** @description Time that the driver estimates to spend on the stop to do his job (deliver a parcel, visit a client, etc) in seconds. */
-                estimatedAttemptDuration: null | number;
+                estimatedAttemptDuration: number | null;
                 /** @description The earliest time that the driver should arrive at the stop */
                 earliestAttemptTime: components["schemas"]["timeOfDaySchema"] | null;
                 /** @description The latest time that the driver should arrive at the stop. */
@@ -1353,7 +1353,7 @@ export interface components {
                 [key: string]: string | null;
             } | null;
             /** @description The associated Client ID of the Spoke Connect */
-            clientId: null | string;
+            clientId: string | null;
             /** @description Service offering data for this stop. */
             serviceInfo: {
                 /** @enum {string} */
@@ -1391,6 +1391,25 @@ export interface components {
                         /** @description 3-letter ISO 4217 currency code. */
                         currency: ("AED" | "ARS" | "AUD" | "BRL" | "CAD" | "CHF" | "CLP" | "CNY" | "COP" | "DKK" | "EGP" | "EUR" | "GBP" | "HKD" | "HUF" | "ILS" | "INR" | "JPY" | "KRW" | "MYR" | "MXN" | "NOK" | "NZD" | "PEN" | "RON" | "RUB" | "SAR" | "SEK" | "SGD" | "TRY" | "USD" | "UYU" | "ZAR") | string;
                     };
+                    /** @description Price adjustments for this service at assignment time. Null when the service had none. */
+                    priceModifiers: {
+                        /** @description Charged for each package beyond the first in one order, in minor currency units. Null means additional packages are included in the base price. */
+                        additionalPackage: number | null;
+                        /** @description Charges that depend on how far the order travels. Null means the price does not depend on distance. */
+                        distance: {
+                            /** @description The unit pricePerUnit is charged in. */
+                            unit: ("km" | "mile") | string;
+                            /** @description How far the base price reaches, in meters, inclusive. 0 charges from the first meter. */
+                            includedUpToMeters: number;
+                            /** @description Rates beyond the included distance, in order. Each tier starts where the previous one ends, the first at includedUpToMeters. */
+                            tiers: {
+                                /** @description Inclusive upper bound in meters, greater than the previous tier's. Null only on the last tier, which has no end. */
+                                upToMeters: number | null;
+                                /** @description Charged per unit travelled inside this tier, in minor currency units. */
+                                pricePerUnit: number;
+                            }[];
+                        } | null;
+                    } | null;
                     /** @description Whether cash on delivery is enabled via the service. */
                     hasPaymentOnDelivery: boolean;
                     /** @description When the service was assigned in seconds since epoch. */
@@ -1440,7 +1459,7 @@ export interface components {
                 /** @description The longitude of the address in decimal degrees. */
                 longitude: number | null;
                 /** @description The identifier of the place corresponding to this stop on Google Places */
-                placeId: null | string;
+                placeId: string | null;
                 /** @description Array of strings that is provided by the Google AutoCompleteAPI */
                 placeTypes: string[];
             };
@@ -1449,9 +1468,9 @@ export interface components {
             /** @description The driver IDs that can be assigned to this stop. */
             allowedDrivers: string[];
             /** @description Notes for the stop. */
-            notes: null | string;
+            notes: string | null;
             /** @description The number of packages. */
-            packageCount: null | number;
+            packageCount: number | null;
             weight: {
                 /** @description The weight amount for this stop. */
                 amount: number;
@@ -1466,24 +1485,24 @@ export interface components {
                 /** @description The products of the stop. */
                 products: string[];
                 /** @description Invoice number associated with the order. */
-                invoiceNumber: null | string;
+                invoiceNumber: string | null;
                 /** @description Name of the seller where the order is from. */
-                sellerName: null | string;
+                sellerName: string | null;
                 /** @description Id of the seller where the order is from. */
-                sellerOrderId: null | string;
+                sellerOrderId: string | null;
                 /** @description Website of the seller where the order is from. */
-                sellerWebsite: null | string;
+                sellerWebsite: string | null;
             };
             /** @description The recipient of the stop. */
             recipient: {
                 /** @description The name of the recipient. */
-                name: null | string;
+                name: string | null;
                 /** @description The email of the recipient. */
-                email: null | string;
+                email: string | null;
                 /** @description The phone of the recipient. */
-                phone: null | string;
+                phone: string | null;
                 /** @description The external id of the recipient. */
-                externalId: null | string;
+                externalId: string | null;
             };
             /**
              * @default delivery
@@ -1491,7 +1510,7 @@ export interface components {
              */
             activity: "delivery" | "pickup";
             /** @description The recipient tracking link. */
-            trackingLink: null | string;
+            trackingLink: string | null;
             /** @description The timing data of the stop. */
             timing: {
                 /** @description Ordered arrival windows for this stop. */
@@ -1502,7 +1521,7 @@ export interface components {
                     latestAttemptTime: components["schemas"]["timeOfDaySchema"] | null;
                 }[];
                 /** @description Time that the driver estimates to spend on the stop to do his job (deliver a parcel, visit a client, etc) in seconds. */
-                estimatedAttemptDuration: null | number;
+                estimatedAttemptDuration: number | null;
                 /** @description The earliest time that the driver should arrive at the stop */
                 earliestAttemptTime: components["schemas"]["timeOfDaySchema"] | null;
                 /** @description The latest time that the driver should arrive at the stop. */
@@ -1522,14 +1541,14 @@ export interface components {
             /** @description The proof of attempt requirements of the stop. */
             proofOfAttemptRequirements: {
                 /** @description Whether the proof of attempt is enabled.This only works if the team subscription has access to proof of delivery */
-                enabled: null | boolean;
+                enabled: boolean | null;
             };
             /** @description Custom properties of the stop, can be used to store additional information. */
             customProperties: {
                 [key: string]: string | null;
             } | null;
             /** @description The associated Client ID of the Spoke Connect */
-            clientId: null | string;
+            clientId: string | null;
         };
     };
     responses: never;
@@ -1573,7 +1592,7 @@ export interface operations {
                         /** @description The plans list. */
                         plans: components["schemas"]["planSchema"][];
                         /** @description The next page token. */
-                        nextPageToken: null | string;
+                        nextPageToken: string | null;
                     };
                 };
             };
@@ -3174,7 +3193,7 @@ export interface operations {
                         /** @description The stops list. */
                         stops: components["schemas"]["stopSchema"][];
                         /** @description The next page token. */
-                        nextPageToken: null | string;
+                        nextPageToken: string | null;
                     };
                 };
             };
@@ -5689,7 +5708,7 @@ export interface operations {
                         /** @description The drivers. */
                         drivers: components["schemas"]["driverSchema"][];
                         /** @description The next page token. */
-                        nextPageToken: null | string;
+                        nextPageToken: string | null;
                     };
                 };
             };
@@ -6619,7 +6638,7 @@ export interface operations {
                         /** @description The depots. */
                         depots: components["schemas"]["depotSchema"][];
                         /** @description The next page token. */
-                        nextPageToken: null | string;
+                        nextPageToken: string | null;
                     };
                 };
             };
@@ -7693,7 +7712,7 @@ export interface operations {
                         /** @description The routes. */
                         routes: components["schemas"]["routeSchema"][];
                         /** @description The next page token. */
-                        nextPageToken: null | string;
+                        nextPageToken: string | null;
                     };
                 };
             };
@@ -7799,7 +7818,7 @@ export interface operations {
                         /** @description The stops list. */
                         stops: components["schemas"]["stopSchema"][];
                         /** @description The next page token. */
-                        nextPageToken: null | string;
+                        nextPageToken: string | null;
                     };
                 };
             };
@@ -8121,7 +8140,7 @@ export interface operations {
                         /** @description The operations. */
                         operations: components["schemas"]["operationSchema"][];
                         /** @description The next page token. */
-                        nextPageToken: null | string;
+                        nextPageToken: string | null;
                     };
                 };
             };
@@ -8659,7 +8678,7 @@ export interface operations {
                         /** @description The unassignedStops. */
                         unassignedStops: components["schemas"]["unassignedStopSchema"][];
                         /** @description The next page token. */
-                        nextPageToken: null | string;
+                        nextPageToken: string | null;
                     };
                 };
             };
@@ -10119,7 +10138,7 @@ export interface operations {
                             unassignedStop: components["schemas"]["unassignedStopSchema"];
                         })[];
                         /** @description The next page token. */
-                        nextPageToken: null | string;
+                        nextPageToken: string | null;
                     };
                 };
             };
