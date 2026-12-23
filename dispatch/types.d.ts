@@ -250,7 +250,7 @@ export interface paths {
         put?: never;
         /**
          * Update an existing stop
-         * @description Update a stop on live plans. When the plan is not writable, this endpoint starts an editing session and the action can be applied through a new optimization, or be discarded. It does not support updating a stop's location, the `clientId`, nor service fields. To do so, delete the stop and create a new one.
+         * @description Update a stop on live plans. When the plan is not writable, changes to fields that affect the route, such as `timing` and `allowedDrivers`, start an editing session: they stay pending until the plan is re-optimized and saved, and can be discarded. Other fields, such as `notes` and `recipient`, apply to the stop right away. It does not support updating a stop's location, the `clientId`, nor service fields. To do so, delete the stop and create a new one.
          */
         post: operations["updateLiveStop"];
         delete?: never;
@@ -4312,10 +4312,7 @@ export interface operations {
                     } | null;
                     /** @description Driver IDs that are allowed to be assigned to this stop. These drivers must be configured as part of the plan to be valid. */
                     allowedDrivers?: string[] | null;
-                    /**
-                     * @description Activity type
-                     * @default delivery
-                     */
+                    /** @description Activity type */
                     activity?: ("delivery" | "pickup") | null;
                     /** @description The preferred order of this stop in the optimized route. If not provided or `"default"`, the stop will be placed in the optimal order, decided by the optimization algorithm. Otherwise it will be placed either `"first"` or `"last"`. */
                     optimizationOrder?: ("first" | "last" | "default") | null;
@@ -4946,10 +4943,7 @@ export interface operations {
                     } | null;
                     /** @description Driver IDs that are allowed to be assigned to this stop. These drivers must be configured as part of the plan to be valid. */
                     allowedDrivers?: string[] | null;
-                    /**
-                     * @description Activity type
-                     * @default delivery
-                     */
+                    /** @description Activity type */
                     activity?: ("delivery" | "pickup") | null;
                     /** @description The preferred order of this stop in the optimized route. If not provided or `"default"`, the stop will be placed in the optimal order, decided by the optimization algorithm. Otherwise it will be placed either `"first"` or `"last"`. */
                     optimizationOrder?: ("first" | "last" | "default") | null;
@@ -8448,10 +8442,7 @@ export interface operations {
                     } | null;
                     /** @description Driver IDs that are allowed to be assigned to this stop. If not provided, the stop will be assigned to any available driver during optimization. */
                     allowedDrivers?: string[] | null;
-                    /**
-                     * @description Activity type
-                     * @default delivery
-                     */
+                    /** @description Activity type */
                     activity?: ("delivery" | "pickup") | null;
                     /** @description The preferred order of this stop in the optimized route. If not provided or `"default"`, the stop will be placed in the optimal order, decided by the optimization algorithm. Otherwise it will be placed either `"first"` or `"last"`. */
                     optimizationOrder?: ("first" | "last" | "default") | null;
